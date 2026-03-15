@@ -1,0 +1,96 @@
+spring:
+  application:
+    name: pulselink-platform
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:pulselink_db}
+    username: ${DB_USERNAME:pulselink_user}
+    password: ${DB_PASSWORD:pulselink_pass}
+    hikari:
+      pool-name: PulseLinkHikari
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc.batch_size: 50
+        order_inserts: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+
+pulselink:
+  kafka:
+    topics:
+      alerts:  pulselink.alerts
+      events:  pulselink.events
+      records: pulselink.records
+      dlq:     pulselink.dlq
+    consumer:
+      group-id: pulselink-event-consumers
+
+  jwt:
+    secret: ${JWT_SECRET:5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437}
+    expiry-seconds: 86400
+
+  scheduler:
+    requeue-interval-ms: 300000
+    stall-threshold-minutes: 5
+    p99-slo-ms: 800
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      kafka-publish:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+      alert-broadcaster:
+        sliding-window-size: 10
+        failure-rate-threshold: 40
+        wait-duration-in-open-state: 15s
+        register-health-indicator: true
+  retry:
+    instances:
+      alert-broadcaster:
+        max-attempts: 3
+        wait-duration: 200ms
+        exponential-backoff-multiplier: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus,circuitbreakers,info
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: pulselink
+    export:
+      prometheus:
+        enabled: true
+
+server:
+  port: 8080
+  shutdown: graceful
+
+logging:
+  level:
+    com.jawad.pulselink: INFO
+    org.springframework.kafka: WARN
+    io.github.resilience4j: INFO

@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:pulselink_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;NON_KEYWORDS=VALUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+    show-sql: true
+  flyway:
+    enabled: false   # H2 uses ddl-auto instead
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers}
+    consumer:
+      auto-offset-reset: earliest
+
+pulselink:
+  jwt:
+    secret: 5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437
+    expiry-seconds: 3600
+  kafka:
+    topics:
+      alerts:  pulselink.alerts
+      events:  pulselink.events
+      records: pulselink.records
+      dlq:     pulselink.dlq
+    consumer:
+      group-id: pulselink-test-consumers
+  scheduler:
+    requeue-interval-ms: 9999999
+    stall-threshold-minutes: 5
+    p99-slo-ms: 5000
+
+logging:
+  level:
+    com.jawad.pulselink: DEBUG
+    org.springframework.kafka: INFO

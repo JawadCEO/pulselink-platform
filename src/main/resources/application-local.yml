@@ -1,0 +1,42 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pulselink_db
+    username: pulselink_user
+    password: pulselink_pass
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    clean-on-validation-error: true    # <-- wipes and re-runs if schema mismatch
+
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9093,localhost:9094
+
+pulselink:
+  jwt:
+    secret: 5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437
+    expiry-seconds: 86400
+  kafka:
+    topics:
+      alerts: pulselink.alerts
+      events: pulselink.events
+      records: pulselink.records
+      dlq: pulselink.dlq
+    consumer:
+      group-id: pulselink-event-consumers
+
+logging:
+  level:
+    com.jawad.pulselink: DEBUG
+    org.springframework.kafka: INFO
+    org.flywaydb: DEBUG

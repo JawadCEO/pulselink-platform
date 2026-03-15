@@ -1,0 +1,14 @@
+# Profile: docker
+# Used by the pulselink-app container in docker-compose
+
+spring:
+  datasource:
+    url: jdbc:postgresql://pulselink-postgres:5432/pulselink_db
+    username: pulselink_user
+    password: pulselink_pass
+  kafka:
+    bootstrap-servers: kafka-broker-1:29092,kafka-broker-2:29093,kafka-broker-3:29094
+
+logging:
+  level:
+    com.jawad.pulselink: INFO
